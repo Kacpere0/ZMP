@@ -34,13 +34,14 @@ bool Interp4Pause::ReadParams(std::istream &rStrm_CmdList) {
   if (rStrm_CmdList.fail()) {
     return false;
   }
+  if (Pause_time_ms < 0) {
+    return false;
+  }
+
   return true;
 }
 
 bool Interp4Pause::ExecCmd(Scene &/*Scn*/, ComChannel &/*Channel*/) {
-  if (Pause_time_ms < 0) {
-    return false;
-  }
 
   std::this_thread::sleep_for(std::chrono::milliseconds(Pause_time_ms));
   

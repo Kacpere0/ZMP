@@ -34,16 +34,16 @@ bool Interp4Rotate::ReadParams(std::istream &rStrm_CmdList) {
   if (rStrm_CmdList.fail()) {
     return false;
   }
+  if (AngVelocity == 0 || RotationAng < 0) {
+    return false;
+  }
+
   return true;
 }
 
 bool Interp4Rotate::ExecCmd(Scene &Scn, ComChannel &Channel) {
   std::shared_ptr<GeomObject> Object = Scn.FindGeomObj(ObjName);
   if (Object == nullptr) {
-    return false;
-  }
-
-  if (AngVelocity == 0 || RotationAng < 0) {
     return false;
   }
 
