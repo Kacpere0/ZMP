@@ -161,10 +161,10 @@ void XMLInterp4Config::WhenStartElement( const std::string           &rElemName,
 /*
  * Te metode nalezy odpowiednio zdekomponowac!!!
  */
-void XMLInterp4Config::startElement(  const   XMLCh* const            pURI,
+void XMLInterp4Config::startElement(  const   XMLCh* const            /*pURI*/,
                                       const   XMLCh* const            pLocalName,
-                                      const   XMLCh* const            pQName,
-				      const   xercesc::Attributes&    rAttrs
+                                      const   XMLCh* const            /*pQName*/,
+				                              const   xercesc::Attributes&    rAttrs
                                     )
 {
   char* sElemName = xercesc::XMLString::transcode(pLocalName);
@@ -273,7 +273,7 @@ void XMLInterp4Config::error(const xercesc::SAXParseException&  rException)
  * \param[in] rException - zawiera informacje dotyczące błędu w dokumencie,
  *                         linii, kolumny itp.
  */
-void XMLInterp4Config::warning(const xercesc::SAXParseException&  rException)  
+void XMLInterp4Config::warning(const xercesc::SAXParseException&  /*rException*/)  
 {
   cerr << "Ostrzezenie ..." << endl;
 

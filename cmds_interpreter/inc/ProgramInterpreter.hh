@@ -20,7 +20,8 @@ class ProgramInterpreter {
 
     bool ReadFile(const std::string &ConfigDir, Configuration &rConfig);
 public:
-    ProgramInterpreter();
+    ProgramInterpreter() = default;
+    bool Init(const std::string &ConfigDir);
     bool ExecProgram(const char* FileName_Prog);
 };
 

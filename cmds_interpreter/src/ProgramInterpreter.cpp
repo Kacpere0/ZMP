@@ -2,74 +2,107 @@
 
 bool ProgramInterpreter::ReadFile(const std::string &ConfigDir, Configuration &rConfig)
 {
-   try {
-            XMLPlatformUtils::Initialize();
-   }
-   catch (const XMLException& toCatch) {
-            char* message = XMLString::transcode(toCatch.getMessage());
-            cerr << "Error during initialization! :\n";
-            cerr << "Exception message is: \n"
-                 << message << "\n";
-            XMLString::release(&message);
+    try {
+             XMLPlatformUtils::Initialize();
+    }
+    catch (const XMLException& toCatch) {
+             char* message = XMLString::transcode(toCatch.getMessage());
+             cerr << "Error during initialization! :\n";
+             cerr << "Exception message is: \n"
+                  << message << "\n";
+             XMLString::release(&message);
+             return false;
+    }
+    SAX2XMLReader* pParser = XMLReaderFactory::createXMLReader();
+    pParser->setFeature(XMLUni::fgSAX2CoreNameSpaces, true);
+    pParser->setFeature(XMLUni::fgSAX2CoreValidation, true);
+    pParser->setFeature(XMLUni::fgXercesDynamic, false);
+    pParser->setFeature(XMLUni::fgXercesSchema, true);
+    pParser->setFeature(XMLUni::fgXercesSchemaFullChecking, true);
+    pParser->setFeature(XMLUni::fgXercesValidationErrorAsFatal, true);
+    DefaultHandler* pHandler = new XMLInterp4Config(rConfig);
+    pParser->setContentHandler(pHandler);
+    pParser->setErrorHandler(pHandler);
+
+    try {
+        std::string xsdPath = ConfigDir + "/config.xsd";
+        std::string xmlPath = ConfigDir + "/config.xml";
+
+        if (!pParser->loadGrammar(xsdPath.c_str(), xercesc::Grammar::SchemaGrammarType, true)) {
+        cerr << "!!! Plik grammar/actions.xsd, '" << endl
+             << "!!! ktory zawiera opis gramatyki, nie moze zostac wczytany."
+             << endl;
+        return false;
+        }
+        pParser->setFeature(XMLUni::fgXercesUseCachedGrammarInParse, true);
+        pParser->parse(xmlPath.c_str());
+    }
+    catch (const XMLException& Exception) {
+             char* sMessage = XMLString::transcode(Exception.getMessage());
+             cerr << "Informacja o wyjatku: \n"
+                  << "   " << sMessage << "\n";
+             XMLString::release(&sMessage);
+             return false;
+    }
+    catch (const SAXParseException& Exception) {
+             char* sMessage = XMLString::transcode(Exception.getMessage());
+             char* sSystemId = xercesc::XMLString::transcode(Exception.getSystemId());
+             cerr << "Blad! " << endl
+                  << "    Plik:  " << sSystemId << endl
+                  << "   Linia: " << Exception.getLineNumber() << endl
+                  << " Kolumna: " << Exception.getColumnNumber() << endl
+                  << " Informacja: " << sMessage 
+                  << endl;
+             XMLString::release(&sMessage);
+             XMLString::release(&sSystemId);
+             return false;
+    }
+    catch (...) {
+             cout << "Zgloszony zostal nieoczekiwany wyjatek!\n" ;
+             return false;
+    }
+    delete pParser;
+    delete pHandler;
+    return true;
+}
+
+bool ProgramInterpreter::Init(const std::string &ConfigDir) {
+    Configuration Config;
+
+    if (!ReadFile(ConfigDir, Config)) {
+        return false;
+    }
+
+    for (const auto &objCfg : Config.GetObjects()) {
+        if (!Scn.AddGeomObj(objCfg)) {
+            cerr << "!!! Blad przy dodawaniu obiektu: " << objCfg.Name << endl;
             return false;
-   }
+        }
+    }
 
-   SAX2XMLReader* pParser = XMLReaderFactory::createXMLReader();
-
-   pParser->setFeature(XMLUni::fgSAX2CoreNameSpaces, true);
-   pParser->setFeature(XMLUni::fgSAX2CoreValidation, true);
-   pParser->setFeature(XMLUni::fgXercesDynamic, false);
-   pParser->setFeature(XMLUni::fgXercesSchema, true);
-   pParser->setFeature(XMLUni::fgXercesSchemaFullChecking, true);
-
-   pParser->setFeature(XMLUni::fgXercesValidationErrorAsFatal, true);
-
-   DefaultHandler* pHandler = new XMLInterp4Config(rConfig);
-   pParser->setContentHandler(pHandler);
-   pParser->setErrorHandler(pHandler);
-
-   try {
-     
-     if (!pParser->loadGrammar("config/config.xsd",
-                              xercesc::Grammar::SchemaGrammarType,true)) {
-       cerr << "!!! Plik grammar/actions.xsd, '" << endl
-            << "!!! ktory zawiera opis gramatyki, nie moze zostac wczytany."
-            << endl;
-       return false;
-     }
-     pParser->setFeature(XMLUni::fgXercesUseCachedGrammarInParse,true);
-     pParser->parse(sFileName);
-   }
-   catch (const XMLException& Exception) {
-            char* sMessage = XMLString::transcode(Exception.getMessage());
-            cerr << "Informacja o wyjatku: \n"
-                 << "   " << sMessage << "\n";
-            XMLString::release(&sMessage);
+    for (const auto &libName : Config.GetLibs()) {
+        if (!LibManager.AddPlugin(libName)) {
+            cerr << "!!! Blad przy ladowaniu wtyczki: " << libName << endl;
             return false;
-   }
-   catch (const SAXParseException& Exception) {
-            char* sMessage = XMLString::transcode(Exception.getMessage());
-            char* sSystemId = xercesc::XMLString::transcode(Exception.getSystemId());
+        }
+    }
 
-            cerr << "Blad! " << endl
-                 << "    Plik:  " << sSystemId << endl
-                 << "   Linia: " << Exception.getLineNumber() << endl
-                 << " Kolumna: " << Exception.getColumnNumber() << endl
-                 << " Informacja: " << sMessage 
-                 << endl;
+    cout << "\n--- Obslugiwane polecenia ---" << endl;
+    for (const auto &pair : LibManager) {
+        AbstractInterp4Command *pCmd = pair.second->CreateCmd();
+        if (pCmd) {
+            pCmd->PrintSyntax();
+            delete pCmd;
+        }
+    }
 
-            XMLString::release(&sMessage);
-            XMLString::release(&sSystemId);
-            return false;
-   }
-   catch (...) {
-            cout << "Zgloszony zostal nieoczekiwany wyjatek!\n" ;
-            return false;
-   }
+    cout << "\n--- Zawartosc sceny ---" << endl;
+    for (const auto &pair : Scn) {
+        pair.second->Print();
+    }
+    cout << endl;
 
-   delete pParser;
-   delete pHandler;
-   return true;
+    return true;
 }
 
 bool ProgramInterpreter::ExecProgram(const char* FileName_Prog) {
@@ -98,8 +131,6 @@ bool ProgramInterpreter::ExecProgram(const char* FileName_Prog) {
             delete pInterp;
             return false;
         }
-
-        //pInterp->PrintCmd();
 
         if(!pInterp->ExecCmd(this->Scn, this->CtrlChannel)) {
             cerr << "!!! Błąd wykonywania polecenia dla: " << cmdName << endl;
