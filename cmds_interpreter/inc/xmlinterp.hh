@@ -22,6 +22,8 @@
  * pliku XML.
  */
 class XMLInterp4Config : public xercesc::DefaultHandler {
+  Configuration &_rConfig;
+  
   public:
    /*!
     * \brief Inicjalizuje obiekt i kojarzy go z listą poleceń robota
@@ -82,7 +84,7 @@ class XMLInterp4Config : public xercesc::DefaultHandler {
     /*!
      * \brief Analizuje atrybuty i odpwiednio je interpretuje
      */
-    void ProcessCubeAttrs(const xercesc::Attributes&   rAttrs); 
+    void ProcessObjectAttrs(const std::string &rElemName, const xercesc::Attributes &rAttrs); 
   private:
 };
 

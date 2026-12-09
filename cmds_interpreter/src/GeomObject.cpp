@@ -1,5 +1,24 @@
 #include "GeomObject.hh"
 
+GeomObject::GeomObject(const GeomObjConfig &Cfg)
+    : Name(Cfg.Name),
+      Type(Cfg.Type),
+      Shift(Cfg.Shift),
+      Scale(Cfg.Scale),
+      RGB(Cfg.RGB),
+      Pos_m(Cfg.Trans_m),
+      RotAng_deg(Cfg.RotXYZ_deg)
+{}
+
+void GeomObject::Print() const {
+    std::cout << "Name " << Name << "  Typ " << Type << "\n"
+              << "  RotXYZ_deg=" << RotAng_deg
+              << "  Scale=" << Scale
+              << "  Shift=" << Shift
+              << "  Trans_m=" << Pos_m
+              << "  RGB=" << RGB << std::endl;
+}
+
 void GeomObject::SetName(const std::string &name) { Name = name; }
 
 g3d::Vector &GeomObject::UsePos_m() { return this->Pos_m; }

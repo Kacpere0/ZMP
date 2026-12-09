@@ -1,7 +1,7 @@
 #include "ProgramInterpreter.hh"
 #include <thread>
 
-int main() {
+int main(int argc, char *argv[]) {
   g3d::Vector::SetDisplayPrecision(4);
   ProgramInterpreter program;
   

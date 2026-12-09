@@ -1,11 +1,7 @@
 #include "Scene.hh"
 
-bool Scene::AddGeomObj(const std::string &ObjName) {
-    std::string objectName = ObjName;
-
-    std::shared_ptr<GeomObject> pGeom = std::make_shared<GeomObject>();
-    
-    pGeom->SetName(objectName);
+bool Scene::AddGeomObj(const GeomObjConfig &Cfg) {
+    std::shared_ptr<GeomObject> pGeom = std::make_shared<GeomObject>(Cfg);
 
     (*this)[pGeom->GetName()] = pGeom;
 

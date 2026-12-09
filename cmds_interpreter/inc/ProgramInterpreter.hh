@@ -4,20 +4,21 @@
 #include "Set4LibInterfaces.hh"
 #include "Scene.hh"
 #include "ComChannel.hh"
+#include "xmlinterp.hh"
+#include <xercesc/sax2/SAX2XMLReader.hpp>
+#include <xercesc/sax2/XMLReaderFactory.hpp>
 #include <iostream>
 #include <fstream>
 
 using namespace std;
-
-#define PLUGIN_MOVE "libInterp4Move.so"
-#define PLUGIN_SET "libInterp4Set.so"
-#define PLUGIN_PAUSE "libInterp4Pause.so"
-#define PLUGIN_ROTATE "libInterp4Rotate.so"
+using namespace xercesc;
 
 class ProgramInterpreter {
     Set4LibInterfaces LibManager;
     ComChannel CtrlChannel;
     Scene Scn;
+
+    bool ReadFile(const std::string &ConfigDir, Configuration &rConfig);
 public:
     ProgramInterpreter();
     bool ExecProgram(const char* FileName_Prog);
