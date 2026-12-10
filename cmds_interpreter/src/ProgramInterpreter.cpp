@@ -73,14 +73,14 @@ bool ProgramInterpreter::Init(const std::string &ConfigDir) {
         return false;
     }
 
-    for (const auto &objCfg : Config.GetObjects()) {
+    for (const GeomObjConfig &objCfg : Config.GetObjects()) {
         if (!Scn.AddGeomObj(objCfg)) {
             cerr << "!!! Blad przy dodawaniu obiektu: " << objCfg.Name << endl;
             return false;
         }
     }
 
-    for (const auto &libName : Config.GetLibs()) {
+    for (const std::string &libName : Config.GetLibs()) {
         if (!LibManager.AddPlugin(libName)) {
             cerr << "!!! Blad przy ladowaniu wtyczki: " << libName << endl;
             return false;
@@ -88,7 +88,7 @@ bool ProgramInterpreter::Init(const std::string &ConfigDir) {
     }
 
     cout << "\n--- Obslugiwane polecenia ---" << endl;
-    for (const auto &pair : LibManager) {
+    for (const Set4LibInterfaces::value_type &pair : LibManager) {
         AbstractInterp4Command *pCmd = pair.second->CreateCmd();
         if (pCmd) {
             pCmd->PrintSyntax();
@@ -97,7 +97,7 @@ bool ProgramInterpreter::Init(const std::string &ConfigDir) {
     }
 
     cout << "\n--- Zawartosc sceny ---" << endl;
-    for (const auto &pair : Scn) {
+    for (const Scene::value_type &pair : Scn) {
         pair.second->Print();
     }
     cout << endl;
