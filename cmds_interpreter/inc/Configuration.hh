@@ -1,8 +1,8 @@
 #ifndef CONFIGURATION_HH
 #define CONFIGURATION_HH
 
-#include "vector"
-#include "string"
+#include <list>
+#include <string>
 #include "g3dVector.hh"
 
 struct GeomObjConfig {
@@ -16,14 +16,14 @@ struct GeomObjConfig {
 };
 
 class Configuration {
-    std::vector<std::string> LibNames;
-    std::vector<GeomObjConfig> Objects;
+    std::list<std::string> LibNames;
+    std::list<GeomObjConfig> Objects;
 public:
     void AddLib(const std::string &LibName) { LibNames.push_back(LibName); }
     void AddObject(const GeomObjConfig &Obj) { Objects.push_back(Obj); }
 
-    const std::vector<std::string>& GetLibs() const { return LibNames; }
-    const std::vector<GeomObjConfig>& GetObjects() const { return Objects; }
+    const std::list<std::string>& GetLibs() const { return LibNames; }
+    const std::list<GeomObjConfig>& GetObjects() const { return Objects; }
 };
 
 #endif
