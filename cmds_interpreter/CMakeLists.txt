@@ -30,5 +30,6 @@ add_custom_command(TARGET ${PROJ_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E create_symlink ${PROJECT_SOURCE_DIR}/config config
     COMMAND ${CMAKE_COMMAND} -E echo ""
     COMMAND ${CMAKE_COMMAND} -E echo " Utworzony zostal program:  ${PROJ_NAME}"
+    COMMAND ${CMAKE_COMMAND} -E echo " Wywołanie programu: ./${PROJ_NAME}"
     COMMAND ${CMAKE_COMMAND} -E echo ""
   )
