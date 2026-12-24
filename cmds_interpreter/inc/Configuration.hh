@@ -5,6 +5,7 @@
 #include <string>
 #include "g3dVector.hh"
 
+// struktura ulatwiajaca przechowywanie parametrow klasy GeomObject
 struct GeomObjConfig {
     std::string Type;
     std::string Name;

@@ -21,8 +21,14 @@ public:
     ~ComChannel();
     
     void Print(const string &Msg);
+
+    // otwiera polaczenie z serwerem graficznym
     bool OpenConnection();
+
+    // wysyla Msg do serwera graficznego
     bool Send(const string &Msg);
+
+    // bezpiecznie zamyka polaczenie z serwerem
     void CloseConnection();
 };
 

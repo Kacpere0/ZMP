@@ -1,5 +1,6 @@
 #include "GeomObject.hh"
 
+// template formatujący wektor do postaci akceptowalnej przez serwer graficzny
 template <typename T>
 static std::string FormatVec(const geom::Vector<T, 3> &v) {
     std::ostringstream oss;

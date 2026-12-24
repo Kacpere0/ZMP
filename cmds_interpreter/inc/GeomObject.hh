@@ -21,7 +21,7 @@ public:
     GeomObject(const GeomObjConfig &Cfg);
     
     void Print() const;
-    
+
     void SetName(const std::string &name);
 
     const std::string &GetName() const;
@@ -32,7 +32,10 @@ public:
     g3d::Vector &UseRotAng_deg();
     std::mutex &UseGuard();
 
+    // formatuje parametry GeomObject pod serwer graficzny i zwraca gotowy string
     std::string GetAddCmd() const;
+
+    // formatuje aktualizacje GeomObject pod serwer graficzny i zwraca gotowy string
     std::string GetUpdateCmd() const;
 };
 

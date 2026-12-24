@@ -70,6 +70,7 @@ bool ProgramInterpreter::Init(const std::string &ConfigDir) {
     Configuration Config;
 
     if (!ReadFile(ConfigDir, Config)) {
+        cerr << "!!! Blad przy wczytywaniu pliku konfiguracyjnego" << endl;
         return false;
     }
 
@@ -101,6 +102,17 @@ bool ProgramInterpreter::Init(const std::string &ConfigDir) {
         pair.second->Print();
     }
     cout << endl;
+
+    // komunikacja z serwerem graficznym
+    if (!CtrlChannel.OpenConnection()) {
+        cerr << "!!! Blad przy otwieraniu polaczenia z serwerem graficznym" << endl;
+        return false;
+    }
+    CtrlChannel.Send("Clear\n");
+
+    for (const Scene::value_type &pair : Scn) {
+        CtrlChannel.Send(pair.second->GetAddCmd());
+    }
 
     return true;
 }

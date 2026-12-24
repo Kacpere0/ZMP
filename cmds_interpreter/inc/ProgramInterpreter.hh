@@ -18,11 +18,19 @@ class ProgramInterpreter {
     ComChannel CtrlChannel;
     Scene Scn;
 
+    // czyta plik konfiguracyjny XML
     bool ReadFile(const std::string &ConfigDir, Configuration &rConfig);
 public:
     ProgramInterpreter() = default;
+    
+    // inicjuje program (laduje wtyczki, objekty, ustala komunikacje z serwerem graficznym)
     bool Init(const std::string &ConfigDir);
+
+    // wykonuje program
     bool ExecProgram(const char* FileName_Prog);
+
+    // zamyka polaczenie z serwerem
+    void CloseConnection() { CtrlChannel.CloseConnection(); }
 };
 
 #endif

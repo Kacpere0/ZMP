@@ -27,9 +27,17 @@ public:
    * \brief Wyświetla składnię polecenia
   */
   virtual void PrintSyntax() const = 0;
+
+  // zwraca nazwe polecenia
   virtual const char* GetCmdName() const = 0;
+
+  // wyswietla poprawna skladnie polecenia
   virtual void PrintCmd() const = 0;
+
+  // czyta parametry do wtyczki
   virtual bool ReadParams(std::istream &rStrm_CmdList) = 0;
+
+  // wykonuje zadanie wtyczki
   virtual bool ExecCmd(Scene &Scn, ComChannel &Channel) = 0;
 };
 
