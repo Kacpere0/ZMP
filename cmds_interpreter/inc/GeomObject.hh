@@ -19,14 +19,21 @@ class GeomObject {
 public:
     GeomObject() = default;
     GeomObject(const GeomObjConfig &Cfg);
+    
     void Print() const;
-    const std::string &GetName() const;
+    
     void SetName(const std::string &name);
+
+    const std::string &GetName() const;
     const g3d::Vector &GetPos_m() const;
     const g3d::Vector &GetRotAng_deg() const;
+    
     g3d::Vector &UsePos_m();
     g3d::Vector &UseRotAng_deg();
     std::mutex &UseGuard();
+
+    std::string GetAddCmd() const;
+    std::string GetUpdateCmd() const;
 };
 
 #endif
